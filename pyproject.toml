@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "platmia"
+description = "SDK oficial de la API de Platmia: cobra en terminales de pago (POS) con una sola integración."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dynamic = ["version"]
+dependencies = []
+keywords = ["platmia", "pos", "terminal", "pagos", "mercado pago", "getnet", "bci pagos"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://platmia.com"
+Documentation = "https://platmia.com/docs"
+Source = "https://github.com/platmia/platmia-python"
+
+[tool.setuptools.packages.find]
+include = ["platmia*"]
+
+[tool.setuptools.package-data]
+platmia = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "platmia._version.__version__" }
+
+[tool.mypy]
+strict = true
+files = ["platmia", "tests"]

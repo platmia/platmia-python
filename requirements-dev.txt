@@ -1,0 +1,2 @@
+# What the tests need beyond Python itself: the type checker
+mypy==1.19.1
