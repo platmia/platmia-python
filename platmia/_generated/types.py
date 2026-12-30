@@ -131,6 +131,13 @@ class _PaymentRequired(TypedDict):
     #: Fecha en que el pago fue aprobado.
     authorized_at: Optional[str]
 
+    #: Fecha en que cancelaste el pago.
+    canceled_at: Optional[str]
+
+    #: Canal por el que paga tu cliente.
+    #: - `in_person`: Tu cliente paga en persona, en un terminal.
+    channel: Literal["in_person"]
+
     #: Moneda. Siempre `clp`.
     currency: Literal["clp"]
 
@@ -140,11 +147,23 @@ class _PaymentRequired(TypedDict):
     #: Identificador del pago en el proveedor del terminal.
     external_id: Optional[str]
 
-    #: Referencia del pago en el proveedor, cuando la informa.
-    external_reference: Optional[str]
+    #: Por qué no se concretó un pago en `payment_rejected`. `null` en los demás.
+    #: - `refused`: El proveedor o el terminal rechazó el pago: la tarjeta fue rechazada o el pago se canceló en el terminal. `failure_message` trae su motivo.
+    #: - `unreachable`: El pago no llegó al terminal.
+    #: - `no_response`: El terminal no respondió: nadie presentó la tarjeta o el equipo perdió la conexión.
+    failure_code: Optional[Literal["refused", "unreachable", "no_response"]]
+
+    #: Motivo del rechazo, en palabras del proveedor.
+    failure_message: Optional[str]
 
     #: Valor del encabezado `Idempotency-Key` con el que se creó el pago.
     idempotency_key: Optional[str]
+
+    #: `true` cuando el pago mueve dinero real. `false` en un terminal simulado o en modo de prueba.
+    livemode: bool
+
+    #: Datos propios que quieras guardar junto al objeto, como pares clave-valor (máximo 50 claves). Lo que envías se combina con lo ya guardado.
+    metadata: Optional[Dict[str, Any]]
 
     #: URL de tu sistema donde recibes un webhook con cada cambio de estado.
     notification_url: Optional[str]
@@ -152,14 +171,23 @@ class _PaymentRequired(TypedDict):
     #: Datos de la tarjeta con la que se pagó, con la misma forma para todos los proveedores. `null` mientras el cliente no ha pagado.
     payment_method: Optional[PaymentMethod]
 
+    #: Proveedor que procesa el pago. Es el `type` de su terminal.
+    provider: Optional[str]
+
+    #: Número de operación que el proveedor le dio al pago aprobado. Con él encuentras el pago en el proveedor. `null` mientras el pago no está aprobado y cuando el proveedor no lo informa.
+    provider_payment_id: Optional[str]
+
     #: `true` cuando el pago tiene un reembolso, total o parcial.
     refunded: bool
 
     #: Fecha del último reembolso.
     refunded_at: Optional[str]
 
-    #: Respuesta del proveedor, tal como llegó. Su forma es propia de cada proveedor: úsala para diagnosticar, y toma los datos de la tarjeta de `payment_method`.
-    response: Optional[Dict[str, Any]]
+    #: Fecha en que el pago fue rechazado. `null` en un pago que no está en `payment_rejected`.
+    rejected_at: Optional[str]
+
+    #: Fecha en que el terminal recibió el pago.
+    sent_at: Optional[str]
 
     #: Estado del pago.
     #: - `started`: El pago fue creado. Si la respuesta de la creación trae este estado, el terminal no pudo recibirlo.
@@ -178,6 +206,9 @@ class _PaymentRequired(TypedDict):
 
     #: Terminal al que se envió el pago.
     terminal_id: Optional[str]
+
+    #: Propina que tu cliente agregó en el terminal, además de `amount`. `0` cuando no dejó propina.
+    tip_amount: int
 
     #: Fecha de creación.
     created_at: str
@@ -230,6 +261,9 @@ class PaymentCreate(_PaymentCreateRequired, total=False):
     #: Descripción del pago, para tu referencia.
     description: Optional[str]
 
+    #: Datos propios que quieras guardar junto al objeto, como pares clave-valor (máximo 50 claves). Lo que envías se combina con lo ya guardado.
+    metadata: Optional[Dict[str, Any]]
+
     #: URL de tu sistema donde recibes un webhook con cada cambio de estado.
     notification_url: Optional[str]
 
@@ -248,6 +282,9 @@ class PaymentUpdate(TypedDict, total=False):
 
     #: Descripción del pago, para tu referencia.
     description: Optional[str]
+
+    #: Datos propios que quieras guardar junto al objeto, como pares clave-valor (máximo 50 claves). Lo que envías se combina con lo ya guardado.
+    metadata: Optional[Dict[str, Any]]
 
     #: URL de tu sistema donde recibes un webhook con cada cambio de estado.
     notification_url: Optional[str]
@@ -387,7 +424,7 @@ class TerminalListParams(TypedDict, total=False):
     #: Objetos relacionados que quieres recibir completos, por ejemplo `expand[]=terminal`.
     expand: List[str]
 
-    #: Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+    #: Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
     exclude: List[str]
 
 
@@ -395,7 +432,7 @@ class TerminalGetParams(TypedDict, total=False):
     #: Objetos relacionados que quieres recibir completos, por ejemplo `expand[]=terminal`.
     expand: List[str]
 
-    #: Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+    #: Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
     exclude: List[str]
 
 
@@ -415,7 +452,7 @@ class PaymentListParams(TypedDict, total=False):
     #: Objetos relacionados que quieres recibir completos, por ejemplo `expand[]=terminal`.
     expand: List[str]
 
-    #: Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+    #: Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
     exclude: List[str]
 
 
@@ -423,7 +460,7 @@ class PaymentGetParams(TypedDict, total=False):
     #: Objetos relacionados que quieres recibir completos, por ejemplo `expand[]=terminal`.
     expand: List[str]
 
-    #: Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+    #: Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
     exclude: List[str]
 
 
@@ -446,7 +483,7 @@ class RefundListParams(TypedDict, total=False):
     #: Objetos relacionados que quieres recibir completos, por ejemplo `expand[]=terminal`.
     expand: List[str]
 
-    #: Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+    #: Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
     exclude: List[str]
 
 
@@ -454,7 +491,7 @@ class RefundGetParams(TypedDict, total=False):
     #: Objetos relacionados que quieres recibir completos, por ejemplo `expand[]=terminal`.
     expand: List[str]
 
-    #: Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+    #: Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
     exclude: List[str]
 
 
