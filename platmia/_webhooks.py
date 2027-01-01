@@ -11,8 +11,8 @@ import json
 import time
 from typing import List, Optional, Tuple, Union
 
+from . import types
 from ._errors import PlatmiaError, SignatureVerificationError
-from ._generated import types
 
 # A signed request older than this is refused: it may be an old one sent again by someone else
 DEFAULT_TOLERANCE_SECONDS = 300

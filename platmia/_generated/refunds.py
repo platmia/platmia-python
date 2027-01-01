@@ -56,13 +56,15 @@ class Refunds(Resource):
 
         Devuelve a tu cliente un pago aprobado (`payment_authorized`), completo o una parte. Puedes hacer varios reembolsos de un pago, hasta completar su monto.
 
-        - **Mercado Pago:** total o parcial, sin el terminal ni la tarjeta. La respuesta trae el reembolso en `succeeded`.
+        - **Mercado Pago:** total o parcial, sin el terminal ni la tarjeta. La respuesta trae el reembolso en `succeeded`, o en `pending` cuando Mercado Pago todavía no lo confirma.
 
-        - **Bci Pagos:** el día en que se aprobó el pago, el pago completo y sin la tarjeta. Desde el día siguiente, total o parcial y con la tarjeta del cliente: el terminal la pide y el reembolso se aprueba cuando el cliente la presenta. El terminal debe estar encendido y conectado. La solicitud espera su respuesta hasta 55 segundos; si todavía no llega, recibes el reembolso en `pending` y lo consultas para conocer su resultado.
+        - **Bci Pagos:** el día en que se aprobó el pago, el pago completo y sin la tarjeta. Desde el día siguiente, total o parcial y con la tarjeta del cliente: el terminal la pide y el reembolso se aprueba cuando el cliente la presenta. El terminal debe estar encendido y conectado. La solicitud espera su respuesta hasta 55 segundos; si todavía no llega, recibes el reembolso en `pending`.
 
         - **Getnet:** los reembolsos se gestionan directamente con Getnet.
 
-        Cuando el reembolso no se completa recibes un error, y el intento queda entre los reembolsos del pago: en `failed`, con su motivo, o en `pending` mientras su resultado no se conoce. Consúltalo antes de reintentar, y reintenta con una `Idempotency-Key` nueva: con la misma clave recibes otra vez la respuesta del primer intento.
+        El resultado de un reembolso en `pending` lo recibes por [webhook](https://platmia.com/docs/webhooks), como `refund.succeeded` o `refund.failed`, o consultando el reembolso.
+
+        Cuando el reembolso no se completa recibes un error, y el intento queda entre los reembolsos del pago con su estado y, si falló, su motivo. Consúltalo antes de reintentar, y reintenta con una `Idempotency-Key` nueva: con la misma clave recibes otra vez la respuesta del primer intento.
 
         El pago lleva la suma de sus reembolsos en `amount_refunded`, y pasa a `payment_refunded` cuando ya no queda nada por devolver.
 
@@ -94,7 +96,7 @@ class Refunds(Resource):
     ) -> types.Refund:
         """Obtener un reembolso
 
-        Devuelve un reembolso con su estado actual. Es la forma de conocer el resultado de uno que quedó en `pending`.
+        Devuelve un reembolso con su estado actual. Es la forma de conocer el resultado de uno que quedó en `pending` cuando no usas webhooks.
         """
         answer: types.Refund = self._request(
             "GET",

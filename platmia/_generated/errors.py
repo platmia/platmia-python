@@ -56,9 +56,12 @@ ERROR_CODES: Dict[str, str] = {
     "unauthorized": "Falta la API Key o no es válida.",
     "not_found": "El objeto no existe o no pertenece a tu cuenta.",
     "amount_above_remaining": "El monto supera lo que queda por reembolsar del pago.",
+    "fee_rate_already_exists": "Ya tienes una tarifa para los mismos cobros que empieza ese día. Cámbiala, o crea la nueva con otro `starts_on`.",
     "invalid_amount": "El monto no es válido: el terminal no lo acepta o, en un reembolso, no es un número entero mayor que cero.",
     "invalid_app": "La integración con el proveedor del terminal no está configurada o está deshabilitada en tu cuenta. Revísala en Integraciones, en el panel de Platmia.",
     "invalid_app_credentials": "El proveedor del terminal rechazó las credenciales de la integración. Revísalas y compruébalas en Integraciones, en el panel de Platmia.",
+    "invalid_date_range": "El rango de días no es válido: envía `from` y `to` como `AAAA-MM-DD`, con `from` anterior o igual a `to`. Un rango abarca hasta 366 días.",
+    "invalid_group_by": "El valor de `group_by` no es uno de los que acepta el resumen.",
     "invalid_idempotency_key": "La `Idempotency-Key` supera los 100 caracteres.",
     "invalid_state": "El pago no está en un estado que permita esta acción. Por ejemplo: cancelar un pago que ya terminó, o reembolsar uno que no fue aprobado o que ya se devolvió por completo.",
     "invalid_terminal_type": "El proveedor del terminal no permite esta acción. Por ejemplo: cancelar un pago en Getnet o Bci Pagos, o vincular un terminal que no es de Bci Pagos.",
@@ -69,7 +72,7 @@ ERROR_CODES: Dict[str, str] = {
     "terminal_pairing_required": "El número de serie de un terminal Bci Pagos sólo se asigna al vincularlo con el código que muestra el equipo.",
     "unable_to_cancel_external_payment_order": "El proveedor no pudo cancelar el pago. Consúltalo: puede que el cliente ya haya pagado.",
     "unable_to_pair_terminal": "Bci Pagos rechazó el código de vinculación. Genera uno nuevo en el terminal e intenta otra vez.",
-    "unable_to_refund_external_payment_order": "El reembolso no se completó. El intento queda entre los reembolsos del pago: en `failed`, con su motivo, cuando el dinero no se devolvió, o en `pending` mientras su resultado no se conoce. Consúltalo antes de reintentar.",
+    "unable_to_refund_external_payment_order": "El reembolso no se completó. El intento queda entre los reembolsos del pago con su estado y, si falló, su motivo. Consúltalo antes de reintentar.",
 }
 
 # What the package exports of this file
