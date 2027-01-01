@@ -141,6 +141,10 @@ print(summary["data"][0]["net_amount"], summary["data"][0]["pending_release_amou
 close = platmia.movements.daily_close({"from": "2026-12-01", "to": "2026-12-31"})
 print([day["date"] for day in close["data"] if day["balance_differs"]])
 
+# Los cobros que tu proveedor liberó un día, sin importar cuándo se cobraron
+released = platmia.movements.list({"type": "charge", "released_on": "2026-12-31"})
+print(len(released["data"]), released["has_more"])
+
 # Los cobros que no pagaron la comisión de tus tarifas
 for movement in platmia.movements.iterate({"type": "charge", "fee_check": "differs"}):
     print(movement["id"], movement["fee_amount"], movement["fee_expected_amount"])

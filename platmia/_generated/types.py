@@ -786,6 +786,7 @@ class RefundGetParams(TypedDict, total=False):
 #: - `ending_before`: Trae la página anterior a este ID: usa el `previous_cursor` de la respuesta anterior.
 #: - `from`: Sólo los movimientos desde este día, como `AAAA-MM-DD`, en la zona horaria de tu cuenta. Envíalo junto con `to`.
 #: - `to`: Sólo los movimientos hasta este día, incluido. Envíalo junto con `from`.
+#: - `released_on`: Sólo el dinero que tu proveedor liberó este día, como `AAAA-MM-DD`, en la zona horaria de tu cuenta, sin importar cuándo se cobró. Con `type=charge` son los cobros que cuenta el cierre diario de ese día.
 #: - `type`: Sólo los movimientos de este tipo.
 #: - `channel`: Sólo los movimientos de este canal.
 #: - `source`: Sólo los movimientos de este origen.
@@ -800,6 +801,7 @@ MovementListParams = TypedDict(
         "ending_before": str,
         "from": str,
         "to": str,
+        "released_on": str,
         "type": Literal["charge", "refund", "cashback", "payout", "expense", "dispute"],
         "channel": Literal["in_person", "online", "marketplace"],
         "source": Literal["platmia", "provider_api"],

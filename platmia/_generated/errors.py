@@ -60,7 +60,7 @@ ERROR_CODES: Dict[str, str] = {
     "invalid_amount": "El monto no es válido: el terminal no lo acepta o, en un reembolso, no es un número entero mayor que cero.",
     "invalid_app": "La integración con el proveedor del terminal no está configurada o está deshabilitada en tu cuenta. Revísala en Integraciones, en el panel de Platmia.",
     "invalid_app_credentials": "El proveedor del terminal rechazó las credenciales de la integración. Revísalas y compruébalas en Integraciones, en el panel de Platmia.",
-    "invalid_date_range": "El rango de días no es válido: envía `from` y `to` como `AAAA-MM-DD`, con `from` anterior o igual a `to`. Un rango abarca hasta 366 días.",
+    "invalid_date_range": "El día o el rango de días no es válido: envía cada día como `AAAA-MM-DD`, y `from` junto con `to`, anterior o igual a él. Un rango abarca hasta 366 días.",
     "invalid_group_by": "El valor de `group_by` no es uno de los que acepta el resumen.",
     "invalid_idempotency_key": "La `Idempotency-Key` supera los 100 caracteres.",
     "invalid_state": "El pago no está en un estado que permita esta acción. Por ejemplo: cancelar un pago que ya terminó, o reembolsar uno que no fue aprobado o que ya se devolvió por completo.",

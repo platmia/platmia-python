@@ -20,7 +20,7 @@ class Movements(Resource):
     ) -> types.MovementList:
         """Listar movimientos
 
-        Los movimientos de dinero de tu cuenta, del dinero más reciente al más antiguo: se ordenan por `occurred_at`, el momento en que el dinero se movió. Combina los filtros para llegar a lo que buscas, por ejemplo los cobros de un día cuya comisión no es la de tus tarifas.
+        Los movimientos de dinero de tu cuenta, del dinero más reciente al más antiguo: se ordenan por `occurred_at`, el momento en que el dinero se movió. Combina los filtros para llegar a lo que buscas, por ejemplo los cobros de un día cuya comisión no es la de tus tarifas, o los cobros que tu proveedor liberó un día.
 
         Códigos de error: `invalid_date_range`.
         """
